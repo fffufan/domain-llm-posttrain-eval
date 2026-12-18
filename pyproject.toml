@@ -1,0 +1,32 @@
+[build-system]
+requires = ["setuptools>=68.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "posttrain-eval"
+version = "0.2.0"
+description = "End-to-end vertical-domain LLM post-training toolkit: grounded synthetic data generation, 4-gate quality filtering, entity-grouped leakage-free splitting, SFT/DPO/GRPO recipes, and multi-dimensional evaluation reporting."
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+dependencies = [
+    "pydantic>=2.5.0",
+]
+
+[project.optional-dependencies]
+api = [
+    "openai>=1.30.0",
+    "fastapi>=0.110.0",
+    "uvicorn>=0.29.0",
+]
+dev = [
+    "pytest>=8.0.0",
+]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+testpaths = ["tests"]
+addopts = "-q"

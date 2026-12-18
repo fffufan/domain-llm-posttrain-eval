@@ -1,0 +1,40 @@
+# Python & bytecode
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.venv/
+venv/
+dist/
+build/
+
+# Secrets & local configs
+.env
+.env.*
+!.env.example
+
+# Model weights, checkpoints & large artifacts
+output/
+checkpoints/
+wandb/
+swanlog/
+*.safetensors
+*.bin
+*.pt
+*.pth
+*.gguf
+*.warc
+*.warc.gz
+
+# IDE, Agent configs & OS
+.idea/
+.vscode/
+.agents/
+.codex/
+AGENTS.md
+CLAUDE.md
+.DS_Store
+Thumbs.db
