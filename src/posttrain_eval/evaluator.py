@@ -248,6 +248,8 @@ def generate_markdown_report(
             "",
             "## 二、分难度与分考点拆解（排查“只涨简单题”假象）",
             "",
+            "### 1. 按难度分层准确率",
+            "",
             "| 难度分层 | 样本数 | Base 准确率 | SFT 准确率 | SFT + DPO 准确率 |",
             "| :--- | :---: | :---: | :---: | :---: |",
         ]
@@ -261,6 +263,25 @@ def generate_markdown_report(
             f"| {sft_m.pct(sft_m.by_difficulty_correct[diff], tot)}% "
             f"| **{dpo_m.pct(dpo_m.by_difficulty_correct[diff], tot)}%** |"
         )
+
+    if base_m.by_category_total:
+        lines.extend(
+            [
+                "",
+                "### 2. 按业务考点分类准确率",
+                "",
+                "| 业务考点类别 | 样本数 | Base 准确率 | SFT 准确率 | SFT + DPO 准确率 |",
+                "| :--- | :---: | :---: | :---: | :---: |",
+            ]
+        )
+        for cat, tot in base_m.by_category_total.items():
+            if tot == 0:
+                continue
+            lines.append(
+                f"| {cat} | {tot} | {base_m.pct(base_m.by_category_correct[cat], tot)}% "
+                f"| {sft_m.pct(sft_m.by_category_correct[cat], tot)}% "
+                f"| **{dpo_m.pct(dpo_m.by_category_correct[cat], tot)}%** |"
+            )
 
     if filter_stats is not None:
         lines.extend(

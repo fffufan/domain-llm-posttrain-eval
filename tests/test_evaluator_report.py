@@ -48,3 +48,5 @@ def test_stage_progression_and_honest_regression_detection() -> None:
     assert "eval_09" in md
     assert "SFT -> DPO 退化" in md
     assert "pass^3" in md
+    assert "### 2. 按业务考点分类准确率" in md
+    assert "| 采购招标合规 | 2 |" in md

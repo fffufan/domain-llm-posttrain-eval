@@ -65,9 +65,11 @@ def build_synthesis_user_prompt(
     is_boundary_negative: bool,
 ) -> str:
     boundary_hint = (
-        "【边界负样本要求】：请构造证据缺失或主体不匹配的边界场景，标准结论应为‘复核需补充’或‘证据不足拒答’，严禁强行凑证据。"
+        "【缺失证据拒答边界要求】：请构造原文缺失核心审查要素或非目标文档片段的边界场景，"
+        "标准结论必须严格为‘证据不足拒答’，risk_level 为‘无现行依据’，且 evidence_quotes 必须为空数组 []，严禁强行凑引文。"
         if is_boundary_negative
-        else "【正例核验要求】：所有引用必须逐字出自给定原文片段并标注准确页码。"
+        else "【有据审查核验要求】：请依据规则完备度客观判定为‘复核通过’、‘复核需补充’或‘复核不通过’，"
+        "所有引用必须逐字出自给定原文片段并标注准确文件名与页码。"
     )
     return (
         f"考点分类：{seed.category}\n"
@@ -82,6 +84,7 @@ async def synthesize_batch(
     seeds: List[SeedAnchor],
     output_jsonl: Path,
     completion_fn: Optional[Callable[[str, str], Awaitable[Dict[str, Any]]]] = None,
+    plan: Optional[List[tuple[DifficultyLevel, bool]]] = None,
     max_concurrency: int = 8,
     max_rpm: int = 60,
     max_retries: int = 3,
@@ -129,14 +132,15 @@ async def synthesize_batch(
     output_jsonl.parent.mkdir(parents=True, exist_ok=True)
 
     tasks = []
-    plan: List[tuple[DifficultyLevel, bool]] = [
+    active_plan: List[tuple[DifficultyLevel, bool]] = plan or [
         ("easy", False),
         ("medium", False),
+        ("hard", False),
         ("hard", True),
     ]
 
     for idx, seed in enumerate(seeds):
-        for diff, is_neg in plan:
+        for diff, is_neg in active_plan:
             sample_id = f"syn_{seed.entity_id}_{diff}_{'neg' if is_neg else 'pos'}_{idx}"
             if sample_id in existing_ids:
                 continue

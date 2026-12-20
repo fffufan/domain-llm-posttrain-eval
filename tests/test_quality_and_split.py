@@ -108,7 +108,7 @@ def test_citation_metadata_mismatch_and_lazy_refusal_are_rejected() -> None:
 
 def test_synthesizer_records_dead_letter_failures(tmp_path: Path) -> None:
     import asyncio
-    from posttrain_eval.synthesizer import SeedAnchor, synthesize_batch
+    from posttrain_eval.synthesizer import SeedAnchor, build_synthesis_user_prompt, synthesize_batch
 
     seed = SeedAnchor(
         entity_id="ent_fail_1",
@@ -118,6 +118,11 @@ def test_synthesizer_records_dead_letter_failures(tmp_path: Path) -> None:
         rule_standard="单项满50万须公开招标。",
         evidence_context="本次采购总价70万元采用直接采购。",
     )
+
+    neg_prompt = build_synthesis_user_prompt(seed, "hard", is_boundary_negative=True)
+    pos_prompt = build_synthesis_user_prompt(seed, "hard", is_boundary_negative=False)
+    assert "证据不足拒答" in neg_prompt and "[]" in neg_prompt
+    assert "复核需补充" in pos_prompt
 
     async def _always_fail(_sys: str, _usr: str) -> dict:
         raise RuntimeError("Upstream 503 rate limit simulated")
@@ -130,4 +135,4 @@ def test_synthesizer_records_dead_letter_failures(tmp_path: Path) -> None:
     dlq_path = out_jsonl.with_suffix(".failures.jsonl")
     assert dlq_path.exists()
     dlq_lines = dlq_path.read_text(encoding="utf-8").strip().splitlines()
-    assert len(dlq_lines) == 3  # easy, medium, hard tasks all audited in dead-letter log
+    assert len(dlq_lines) == 4  # easy_pos, medium_pos, hard_pos, hard_neg tasks all audited in dead-letter log

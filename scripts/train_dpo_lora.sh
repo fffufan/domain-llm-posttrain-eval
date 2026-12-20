@@ -4,6 +4,8 @@
 # (toggling adapter state instead of loading two full 54GB-65GB copies into VRAM).
 set -euo pipefail
 
+ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+export PYTHONPATH="${ROOT_DIR}/src:${PYTHONPATH:-}"
 export CUDA_VISIBLE_DEVICES="${CUDA_VISIBLE_DEVICES:-0,1}"
 NPROC_PER_NODE="${NPROC_PER_NODE:-2}"
 SFT_MERGED_MODEL="${SFT_MERGED_MODEL:-output/checkpoints/qwen_domain_sft_merged}"

@@ -1,5 +1,7 @@
 # Domain LLM Post-Training & Verifiable Evaluation Toolkit
 
+[![CI](https://github.com/fffufan/domain-llm-posttrain-eval/actions/workflows/ci.yml/badge.svg)](https://github.com/fffufan/domain-llm-posttrain-eval/actions/workflows/ci.yml)
+
 **垂直领域大模型后训练工程套件：锚定演化数据合成、四关质量清洗、防泄漏实体切分、SFT / DPO / GRPO (RLVR) 训练配方与客观评测复盘**
 
 ---
